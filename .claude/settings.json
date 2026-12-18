@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"D:/Godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe\" --headless:*)",
+      "Bash(\"$GODOT\" --headless:*)",
+      "PowerShell(& \"D:/Godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe\" --headless:*)",
+      "Read(./scenes/**)",
+      "Read(./scripts/**)",
+      "Read(./resources/**)",
+      "Read(./docs/**)",
+      "Edit(./scenes/**)",
+      "Edit(./scripts/**)",
+      "Edit(./resources/**)",
+      "Edit(./docs/**)",
+      "Edit(./STATUS.md)"
+    ],
+    "deny": [
+      "Read(./.godot/**)",
+      "Edit(./.godot/**)"
+    ]
+  },
+  "env": {
+    "GODOT": "D:/Godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe"
+  }
+}

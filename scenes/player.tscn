@@ -1,0 +1,70 @@
+[gd_scene load_steps=7 format=3 uid="uid://c8q2y4p7n1k5x"]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/components/equipment_component.gd" id="3_equipment"]
+[ext_resource type="Script" path="res://scripts/components/run_bag_component.gd" id="4_run_bag"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(28, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_slash"]
+size = Vector2(64, 48)
+
+[node name="Player" type="CharacterBody2D"]
+z_index = 5
+floor_constant_speed = true
+floor_snap_length = 6.0
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="ScarfPolygon" type="Polygon2D" parent="Visuals"]
+color = Color(0.92, 0.22, 0.36, 1)
+polygon = PackedVector2Array(-8, -12, -26, -6, -22, 2, -6, -4)
+
+[node name="BodyPolygon" type="Polygon2D" parent="Visuals"]
+color = Color(0.2, 0.82, 0.96, 1)
+polygon = PackedVector2Array(-14, -22, 14, -22, 14, 22, -14, 22)
+
+[node name="VisorPolygon" type="Polygon2D" parent="Visuals"]
+color = Color(0.08, 0.1, 0.18, 1)
+polygon = PackedVector2Array(0, -15, 14, -15, 14, -6, 0, -6)
+
+[node name="EyeGlow" type="Polygon2D" parent="Visuals"]
+color = Color(1, 0.92, 0.35, 1)
+polygon = PackedVector2Array(5, -12, 12, -12, 12, -9, 5, -9)
+
+[node name="ParryPolygon" type="Polygon2D" parent="Visuals"]
+visible = false
+color = Color(0.75, 0.95, 1, 0.85)
+polygon = PackedVector2Array(18, -28, 26, -20, 31, 0, 26, 20, 18, 28, 22, 0)
+
+[node name="SlashPivot" type="Node2D" parent="."]
+
+[node name="SlashPolygon" type="Polygon2D" parent="SlashPivot"]
+visible = false
+color = Color(1, 0.95, 0.7, 0.9)
+polygon = PackedVector2Array(12, -28, 42, -22, 68, -8, 76, 0, 68, 8, 42, 22, 12, 28, 30, 14, 46, 0, 30, -14)
+
+[node name="SlashHitbox" type="Area2D" parent="SlashPivot"]
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SlashPivot/SlashHitbox"]
+position = Vector2(44, 0)
+shape = SubResource("RectangleShape2D_slash")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 100
+
+[node name="EquipmentComponent" type="Node" parent="."]
+script = ExtResource("3_equipment")
+
+[node name="RunBagComponent" type="Node" parent="."]
+script = ExtResource("4_run_bag")

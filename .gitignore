@@ -1,0 +1,30 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Godot .NET (C#) build output
+.mono/
+bin/
+obj/
+*.csproj.user
+*.sln.DotSettings.user
+
+# Export output
+/build/
+/export/
+*.pck
+*.exe
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Google Drive sync temp folders
+.tmp.drivedownload/
+.tmp.driveupload/
+
+# OS / editor junk
+Thumbs.db
+desktop.ini
+.DS_Store
+.vs/
+.vscode/

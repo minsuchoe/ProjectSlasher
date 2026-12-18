@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/relic_data.gd" id="1_relic_data"]
+
+[resource]
+script = ExtResource("1_relic_data")
+id = "thunder_strike"
+relic_name = "뇌전 일섬"
+tags = Array[String](["참격", "번개"])
+description = "플레이어나 분신의 [참격] 공격이 적에게 적중할 때마다 노란색 [번개] 낙뢰와 추가 피해가 발동합니다."

@@ -1,0 +1,6 @@
+.godot/
+*.import
+assets/
+*.png
+*.wav
+*.ogg

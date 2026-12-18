@@ -1,0 +1,98 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/player_hud.gd" id="1_hud"]
+
+[node name="PlayerHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="HpBar" type="Control" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 288.0
+offset_bottom = 46.0
+mouse_filter = 2
+
+[node name="Frame" type="ColorRect" parent="HpBar"]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 262.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.04, 0.04, 0.07, 0.9)
+
+[node name="Back" type="ColorRect" parent="HpBar"]
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.2, 0.1, 0.13, 1)
+
+[node name="HpTrail" type="ColorRect" parent="HpBar"]
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(1, 0.88, 0.75, 1)
+
+[node name="HpFill" type="ColorRect" parent="HpBar"]
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.9, 0.22, 0.3, 1)
+
+[node name="HpLabel" type="Label" parent="HpBar"]
+layout_mode = 0
+offset_left = 8.0
+offset_right = 260.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.08, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "HP  100 / 100"
+vertical_alignment = 1
+
+[node name="CombatLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 190.0
+offset_right = 200.0
+offset_bottom = 240.0
+pivot_offset = Vector2(200, 25)
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.08, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DeathLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -40.0
+offset_right = 260.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.95, 0.3, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.08, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40
+text = "쓰러졌습니다... 곧 재시작합니다"
+horizontal_alignment = 1
+vertical_alignment = 1

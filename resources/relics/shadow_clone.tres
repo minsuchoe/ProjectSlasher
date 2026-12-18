@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/relic_data.gd" id="1_relic_data"]
+
+[resource]
+script = ExtResource("1_relic_data")
+id = "shadow_clone"
+relic_name = "그림자 분신"
+tags = Array[String](["그림자"])
+description = "대시 시 제자리에 0.5초 뒤 사라지는 그림자 분신을 생성합니다."

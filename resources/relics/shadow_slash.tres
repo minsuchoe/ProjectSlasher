@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/relic_data.gd" id="1_relic_data"]
+
+[resource]
+script = ExtResource("1_relic_data")
+id = "shadow_slash"
+relic_name = "그림자 참격"
+tags = Array[String](["그림자", "참격"])
+description = "그림자 분신이 사라질 때 주변 적에게 [참격] 범위 피해를 입힙니다."

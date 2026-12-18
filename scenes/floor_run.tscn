@@ -1,0 +1,61 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/floor_run.gd" id="1_run"]
+[ext_resource type="Script" path="res://scripts/map/room_builder.gd" id="2_builder"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/player_hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/ui/floor_minimap.gd" id="5_minimap"]
+[ext_resource type="Script" path="res://scripts/loot/loot_manager.gd" id="6_loot_manager"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="7_inventory"]
+
+[node name="FloorRun" type="Node2D"]
+script = ExtResource("1_run")
+
+[node name="Room" type="Node2D" parent="."]
+script = ExtResource("2_builder")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="LootManager" type="Node" parent="."]
+script = ExtResource("6_loot_manager")
+player_path = NodePath("../Player")
+drop_parent_path = NodePath("../Room")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="PlayerHud" parent="HUD" instance=ExtResource("4_hud")]
+
+[node name="Minimap" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 16.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("5_minimap")
+
+[node name="InfoLabel" type="Label" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -34.0
+offset_right = -16.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+text = "층"
+
+[node name="InventoryPanel" parent="HUD" instance=ExtResource("7_inventory")]
+player_path = NodePath("../../Player")

@@ -1,0 +1,188 @@
+[gd_scene load_steps=14 format=3 uid="uid://b7m3x9v2k4n8q"]
+
+[ext_resource type="PackedScene" uid="uid://c8q2y4p7n1k5x" path="res://scenes/player.tscn" id="1_player_scene"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://d3m8y5k1qan4v" path="res://scenes/dummy_slime.tscn" id="3_dummy_slime_scene"]
+[ext_resource type="Script" path="res://scripts/synergy_manager.gd" id="4_synergy_manager_script"]
+[ext_resource type="Script" path="res://scripts/test_arena.gd" id="5_arena_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ruin_knight.tscn" id="6_ruin_knight"]
+[ext_resource type="PackedScene" path="res://scenes/ui/player_hud.tscn" id="7_player_hud"]
+[ext_resource type="Script" path="res://scripts/loot/loot_manager.gd" id="8_loot_manager"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="9_inventory"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1152, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 648)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform_wide"]
+size = Vector2(220, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform_mid"]
+size = Vector2(180, 20)
+
+[node name="TestArena" type="Node2D"]
+script = ExtResource("5_arena_script")
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.09, 0.1, 0.14, 1)
+
+[node name="ArenaGeometry" type="Node2D" parent="."]
+
+[node name="Floor" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(576, 616)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Visual" type="ColorRect" parent="ArenaGeometry/Floor"]
+offset_left = -576.0
+offset_top = -32.0
+offset_right = 576.0
+offset_bottom = 32.0
+color = Color(0.22, 0.25, 0.32, 1)
+
+[node name="TopTrim" type="ColorRect" parent="ArenaGeometry/Floor"]
+offset_left = -576.0
+offset_top = -32.0
+offset_right = 576.0
+offset_bottom = -26.0
+color = Color(0.38, 0.44, 0.56, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(20, 324)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Visual" type="ColorRect" parent="ArenaGeometry/LeftWall"]
+offset_left = -20.0
+offset_top = -324.0
+offset_right = 20.0
+offset_bottom = 324.0
+color = Color(0.18, 0.2, 0.27, 1)
+
+[node name="RightWall" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(1132, 324)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Visual" type="ColorRect" parent="ArenaGeometry/RightWall"]
+offset_left = -20.0
+offset_top = -324.0
+offset_right = 20.0
+offset_bottom = 324.0
+color = Color(0.18, 0.2, 0.27, 1)
+
+[node name="Platform1" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(280, 460)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/Platform1"]
+shape = SubResource("RectangleShape2D_platform_wide")
+one_way_collision = true
+
+[node name="Polygon2D" type="Polygon2D" parent="ArenaGeometry/Platform1"]
+color = Color(0.32, 0.38, 0.5, 1)
+polygon = PackedVector2Array(-110, -10, 110, -10, 102, 10, -102, 10)
+
+[node name="Highlight" type="Polygon2D" parent="ArenaGeometry/Platform1"]
+color = Color(0.52, 0.65, 0.85, 1)
+polygon = PackedVector2Array(-110, -10, 110, -10, 110, -6, -110, -6)
+
+[node name="Platform2" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(576, 330)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/Platform2"]
+shape = SubResource("RectangleShape2D_platform_wide")
+one_way_collision = true
+
+[node name="Polygon2D" type="Polygon2D" parent="ArenaGeometry/Platform2"]
+color = Color(0.32, 0.38, 0.5, 1)
+polygon = PackedVector2Array(-110, -10, 110, -10, 102, 10, -102, 10)
+
+[node name="Highlight" type="Polygon2D" parent="ArenaGeometry/Platform2"]
+color = Color(0.52, 0.65, 0.85, 1)
+polygon = PackedVector2Array(-110, -10, 110, -10, 110, -6, -110, -6)
+
+[node name="Platform3" type="StaticBody2D" parent="ArenaGeometry"]
+position = Vector2(872, 420)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaGeometry/Platform3"]
+shape = SubResource("RectangleShape2D_platform_mid")
+one_way_collision = true
+
+[node name="Polygon2D" type="Polygon2D" parent="ArenaGeometry/Platform3"]
+color = Color(0.32, 0.38, 0.5, 1)
+polygon = PackedVector2Array(-90, -10, 90, -10, 82, 10, -82, 10)
+
+[node name="Highlight" type="Polygon2D" parent="ArenaGeometry/Platform3"]
+color = Color(0.52, 0.65, 0.85, 1)
+polygon = PackedVector2Array(-90, -10, 90, -10, 90, -6, -90, -6)
+
+[node name="DecoIcon" type="Sprite2D" parent="ArenaGeometry"]
+modulate = Color(1, 1, 1, 0.12)
+position = Vector2(576, 180)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_icon")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+
+[node name="Player" parent="." instance=ExtResource("1_player_scene")]
+position = Vector2(576, 540)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="DummySlime1" parent="Enemies" instance=ExtResource("3_dummy_slime_scene")]
+position = Vector2(280, 584)
+
+[node name="DummySlime2" parent="Enemies" instance=ExtResource("3_dummy_slime_scene")]
+position = Vector2(872, 410)
+
+[node name="DummySlime3" parent="Enemies" instance=ExtResource("3_dummy_slime_scene")]
+position = Vector2(576, 320)
+
+[node name="RuinKnight" parent="Enemies" instance=ExtResource("6_ruin_knight")]
+position = Vector2(960, 584)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="PlayerHud" parent="HUD" instance=ExtResource("7_player_hud")]
+
+[node name="ControlsLabel" type="Label" parent="HUD"]
+offset_left = 310.0
+offset_top = 14.0
+offset_right = 1140.0
+offset_bottom = 86.0
+theme_override_font_sizes/font_size = 13
+text = "이동: A/D, ←/→   |   점프/2단 점프: Space/W   |   대시(무적): Shift/L   |   공격: Z/J/좌클릭   |   패링: 우클릭/X/K
+흰색 예고 = 패링 가능 / 빨간색 예고 = 대시로 회피   |   패링·저스트 회피 성공 시 다음 공격 2배 반격
+그로기 게이지(적 머리 위 노란 바)가 차면 무방비 → 피해 2배   |   떨어진 장비: F 장착 / G 가방에 넣기
+I: 인벤토리   |   Tab: 무기 교체"
+
+[node name="SynergyDebugLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 104.0
+offset_right = 1140.0
+offset_bottom = 148.0
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.95, 0.88, 0.45, 1)
+text = "유물 토글 (숫자키 1/2/3):  [1] 그림자 분신(그림자): OFF   |   [2] 그림자 참격(그림자, 참격): OFF   |   [3] 뇌전 일섬(참격, 번개): OFF
+활성 시너지 태그:  없음"
+
+[node name="InventoryPanel" parent="HUD" instance=ExtResource("9_inventory")]
+player_path = NodePath("../../Player")
+
+[node name="SynergyManager" type="Node" parent="."]
+script = ExtResource("4_synergy_manager_script")
+player_path = NodePath("../Player")
+debug_label_path = NodePath("../HUD/SynergyDebugLabel")
+
+[node name="LootManager" type="Node" parent="."]
+script = ExtResource("8_loot_manager")
+player_path = NodePath("../Player")
