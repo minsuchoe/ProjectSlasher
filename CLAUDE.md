@@ -2,9 +2,18 @@
 
 # Claude Code 전용 설정
 
-## Godot 실행 경로
-- 콘솔 실행 파일: `D:/Godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe` (이하 `$GODOT`)
-- 에디터(GUI): `D:/Godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64.exe`
+## Godot 실행 경로 (PC별 설정)
+이 프로젝트는 집·회사 두 PC에서 작업하며 Godot 설치 경로가 PC마다 다르다. 경로를 하드코딩하지 말고 항상 `$GODOT`(콘솔), `$GODOT_EDITOR`(에디터 GUI)를 사용한다.
+- 값은 PC마다 git에서 제외된 `.claude/settings.local.json`의 `env`에 둔다. 없으면 `.claude/settings.json`의 기본값(`D:/Godot/Godot_v4.7.2-stable_mono_win64/...`)이 쓰인다.
+- `.mcp.json`의 godot MCP도 `${GODOT}`를 따른다. 경로를 바꾼 뒤에는 세션을 새로 시작해야 반영된다.
+- 새 PC 설정 예시 (`.claude/settings.local.json`):
+  ```json
+  { "env": { "GODOT": "<콘솔 exe 경로>", "GODOT_EDITOR": "<에디터 exe 경로>" },
+    "permissions": { "allow": ["Bash(\"<콘솔 exe 경로>\" --headless:*)"] } }
+  ```
+
+## 두 PC 동기화
+- 작업 시작 시 `git pull`, 작업 단위로 커밋 후 `git push`. 공유할 맥락은 `STATUS.md`·`docs/`에 남긴다(Claude 메모리는 PC마다 따로 저장됨).
 
 ## 작업 후 검증 (필수)
 `.gd` / `.tscn` / `.tres`를 수정했다면 보고 전에 반드시 헤드리스로 검증하고, 출력에 `SCRIPT ERROR`, `Parse Error`, `ERROR:`가 있으면 고친 뒤 다시 검증한다.
