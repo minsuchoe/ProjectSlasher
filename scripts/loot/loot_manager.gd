@@ -156,6 +156,32 @@ func store_pickup(pickup: ItemPickup) -> bool:
 	return true
 
 
+## 보상 선택지(n택1) 생성. 출처별 최저 등급·아이템 레벨 보너스를 따른다.
+func roll_choices(source: int, count: int) -> Array[ItemInstance]:
+	var magic_find: float = player.get_magic_find() if player != null else 0.0
+	return generator.roll_choices(source as LootGenerator.DropSource, count, get_item_level_for(source), magic_find)
+
+
+## 바닥을 거치지 않고 아이템을 받는다 (보상 선택 등).
+## equip=true: 장착, 기존 장비는 가방으로 (가득 차면 발밑에) / false: 가방에 넣기 (가득 차면 false).
+func claim_item(item: ItemInstance, equip: bool) -> bool:
+	if item == null or player == null:
+		return false
+	if not equip:
+		if not player.bag.add(item):
+			_announce("가방이 가득 찼습니다", Color(1.0, 0.45, 0.45))
+			return false
+		_announce("가방 ← %s" % item.get_display_name(), Rarity.get_color(item.rarity))
+		item_stored.emit(item)
+		return true
+	var replaced: ItemInstance = player.equipment.equip(item, player.equipment.get_target_slot(item))
+	if replaced != null and not player.bag.add(replaced):
+		drop_item(replaced)
+	_announce(item.get_display_name(), Rarity.get_color(item.rarity))
+	item_picked_up.emit(item, replaced)
+	return true
+
+
 ## 플레이어 발밑(바라보는 방향 앞)에 아이템을 내려놓는다 (인벤토리 '버리기').
 func drop_item(item: ItemInstance) -> ItemPickup:
 	if item == null or player == null:

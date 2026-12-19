@@ -10,6 +10,9 @@ signal attack_hit(target: Node2D, damage: int)
 signal health_changed(current: int, maximum: int)
 signal damaged(amount: int)
 signal parried(source: Node2D)
+signal blocked(source: Node2D)
+signal guard_broken()
+signal posture_changed(current: float, maximum: float)
 signal perfect_dodged()
 signal died()
 signal dash_charges_changed(current: int, maximum: int)
@@ -61,15 +64,33 @@ const PERFECT_DODGE_WINDOW: float = 0.08
 const PERFECT_DODGE_TIME_SCALE: float = 0.3
 const PERFECT_DODGE_SLOWMO_DURATION: float = 0.35
 
-# --- Defense: Parry ---
+# --- Defense: Parry (우클릭을 누른 순간부터 PARRY_WINDOW 동안) ---
 const PARRY_WINDOW: float = 0.15
-const PARRY_WHIFF_RECOVERY: float = 0.28
+## 직전 입력 후 PARRY_SPAM_TIME 안에 다시 누르면 연타로 보고 패링 창을 줄인다 (세키로식 연타 억제).
+## 패링에 성공하면 초기화되어 연속 공격도 연달아 패링할 수 있다.
+const PARRY_SPAM_TIME: float = 0.4
+const PARRY_SPAM_WINDOW_SCALE: float = 0.35
 const PARRY_STAGGER: float = 45.0
 const PARRY_PUSHBACK_SPEED: float = 180.0
 const PARRY_INVINCIBLE_TIME: float = 0.2
 const PARRY_HIT_STOP_DURATION: float = 0.12
 const COUNTER_WINDOW: float = 1.0
 const COUNTER_DAMAGE_MULTIPLIER: float = 2.0
+
+# --- Defense: Guard (우클릭 홀드) / Posture ---
+## 가드는 정면의 흰색(패링 가능) 공격만 막는다. 빨간색 공격·뒤쪽 공격은 그대로 맞는다.
+const GUARD_MOVE_SPEED_MULTIPLIER: float = 0.4
+const GUARD_PUSHBACK_SPEED: float = 140.0
+const GUARD_HIT_STOP_DURATION: float = 0.04
+## 막을 때마다 체간 게이지 += 공격 피해 × 이 값. 가득 차면 가드 브레이크.
+const MAX_POSTURE: float = 100.0
+const GUARD_POSTURE_PER_DAMAGE: float = 2.0
+const POSTURE_REGEN_DELAY: float = 1.0
+const POSTURE_REGEN_RATE: float = 15.0
+## 가드를 유지하고 있으면 체간이 더 빨리 회복된다.
+const POSTURE_REGEN_GUARD_MULTIPLIER: float = 1.6
+const GUARD_BREAK_STUN_TIME: float = 1.1
+const GUARD_BREAK_KNOCKBACK: Vector2 = Vector2(220.0, -160.0)
 
 # --- Hurt ---
 const HURT_STUN_TIME: float = 0.22
@@ -129,8 +150,12 @@ var dash_elapsed: float = 0.0
 var perfect_dodge_available: bool = false
 
 var parry_window_timer: float = 0.0
-var parry_recovery_timer: float = 0.0
+var parry_spam_timer: float = 0.0
 var counter_timer: float = 0.0
+
+var is_guarding: bool = false
+var posture: float = 0.0
+var posture_regen_delay_timer: float = 0.0
 var is_counter_attack: bool = false
 
 var hurt_stun_timer: float = 0.0
@@ -149,6 +174,8 @@ var hit_stop_id: int = 0
 @onready var slash_hitbox: Area2D = $SlashPivot/SlashHitbox
 @onready var slash_collision: CollisionShape2D = $SlashPivot/SlashHitbox/CollisionShape2D
 @onready var parry_polygon: Polygon2D = $Visuals/ParryPolygon
+@onready var posture_bar: Node2D = $PostureBar
+@onready var posture_fill: ColorRect = $PostureBar/Fill
 @onready var health: HealthComponent = $HealthComponent
 @onready var equipment: EquipmentComponent = $EquipmentComponent
 @onready var bag: RunBagComponent = $RunBagComponent
@@ -158,6 +185,7 @@ func _ready() -> void:
 	_setup_input_map()
 	add_to_group(&"player")
 	parry_polygon.visible = false
+	_update_posture_bar()
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_health_died)
 	_setup_stats()
@@ -178,6 +206,7 @@ func _physics_process(delta: float) -> void:
 
 	# Hurt stun or death: no control, only physics
 	if is_dead or hurt_stun_timer > 0.0:
+		is_guarding = false
 		_apply_gravity(delta)
 		velocity.x = move_toward(velocity.x, 0.0, DECELERATION * 0.5 * delta)
 		move_and_slide()
@@ -187,8 +216,8 @@ func _physics_process(delta: float) -> void:
 
 	var input_axis: float = Input.get_axis(ACTION_MOVE_LEFT, ACTION_MOVE_RIGHT)
 
-	# Parry input (cancels attack & dash)
-	if Input.is_action_just_pressed(ACTION_PARRY) and _can_parry():
+	# Guard/Parry input: 누른 순간 패링 창이 열리고, 누르고 있는 동안 가드 (공격·대시 캔슬)
+	if Input.is_action_just_pressed(ACTION_PARRY):
 		_start_parry(input_axis)
 
 	if Input.is_action_just_pressed(ACTION_SWAP_WEAPON):
@@ -203,7 +232,7 @@ func _physics_process(delta: float) -> void:
 		_start_dash(input_axis)
 
 	# Attack input (Supports Dash-Cancel into Attack if dashing)
-	if Input.is_action_just_pressed(ACTION_ATTACK) and attack_cooldown_timer <= 0.0 and parry_recovery_timer <= 0.0:
+	if Input.is_action_just_pressed(ACTION_ATTACK) and attack_cooldown_timer <= 0.0:
 		if is_dashing:
 			_cancel_dash()
 		_start_attack(input_axis)
@@ -220,6 +249,11 @@ func _physics_process(delta: float) -> void:
 	# Variable jump height on release
 	if Input.is_action_just_released(ACTION_JUMP) and velocity.y < 0.0 and not is_dashing:
 		velocity.y *= JUMP_CUT_MULTIPLIER
+
+	# Guard is active while held, unless an attack or dash has taken over
+	is_guarding = Input.is_action_pressed(ACTION_PARRY) and not is_attacking and not is_dashing
+	if not is_guarding:
+		parry_window_timer = 0.0
 
 	# Process active Dash or standard Movement + Gravity
 	if is_dashing:
@@ -249,10 +283,10 @@ func _update_timers(delta: float) -> void:
 	_update_dash_recharge(delta)
 	attack_cooldown_timer = maxf(0.0, attack_cooldown_timer - delta)
 	parry_window_timer = maxf(0.0, parry_window_timer - delta)
-	parry_recovery_timer = maxf(0.0, parry_recovery_timer - delta)
+	parry_spam_timer = maxf(0.0, parry_spam_timer - delta)
 	counter_timer = maxf(0.0, counter_timer - delta)
 	hurt_stun_timer = maxf(0.0, hurt_stun_timer - delta)
-	parry_polygon.visible = parry_window_timer > 0.0
+	_update_posture_regen(delta)
 
 	if is_dashing:
 		dash_elapsed += delta

@@ -37,6 +37,25 @@ func roll_drops(source: DropSource, item_level: int, magic_find: float = 0.0) ->
 	return drops
 
 
+## 보상 선택지(n택1)용: 출처의 최저 등급을 보장하고, 가능하면 서로 다른 기반으로 count개를 만든다.
+func roll_choices(source: DropSource, count: int, item_level: int, magic_find: float = 0.0) -> Array[ItemInstance]:
+	const MAX_ATTEMPTS_PER_ITEM: int = 8
+	var choices: Array[ItemInstance] = []
+	var used_bases: Array[String] = []
+	var min_rarity: int = int(DROP_RULES[source]["min_rarity"])
+	for i: int in range(count):
+		var item: ItemInstance = null
+		for attempt: int in range(MAX_ATTEMPTS_PER_ITEM):
+			item = generate(item_level, magic_find, min_rarity)
+			if item == null or not used_bases.has(item.base.id):
+				break
+		if item == null:
+			break
+		used_bases.append(item.base.id)
+		choices.append(item)
+	return choices
+
+
 func generate(item_level: int, magic_find: float = 0.0, min_rarity: int = Rarity.Tier.COMMON, forced_base: ItemBase = null) -> ItemInstance:
 	var base: ItemBase = forced_base if forced_base != null else pick_base(item_level)
 	if base == null:

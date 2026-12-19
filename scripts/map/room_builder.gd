@@ -27,6 +27,8 @@ const TREASURE_COLOR: Color = Color(1.0, 0.85, 0.3, 1.0)
 
 @export var enemy_scenes: Array[PackedScene] = []
 @export var lock_doors_in_combat: bool = true
+## 보상 위치(T)를 상자 모양으로 그릴지. 층 플레이처럼 실제 상자 오브젝트를 따로 놓으면 끈다.
+@export var draw_treasure_markers: bool = true
 
 var template: RoomTemplate = null
 ## '?'·'e'까지 해석된 최종 격자.
@@ -124,6 +126,38 @@ func get_entry_for_side(side: StringName) -> Vector2:
 		if doors[i]["side"] == side:
 			return get_door_entry(i)
 	return get_player_spawn()
+
+
+## 셀의 바닥 면 중앙 (오브젝트를 바닥에 세울 때).
+func cell_to_floor_position(cell: Vector2i) -> Vector2:
+	return Vector2(cell.x * TILE + TILE * 0.5, (cell.y + 1) * TILE)
+
+
+## 바로 아래가 지형/발판인 빈 칸 중 target에 가장 가까운 칸 (가장자리 2칸·exclude 주변 제외).
+## 없으면 (-1, -1).
+func find_standing_cell(target: Vector2i, exclude: Array[Vector2i] = [], min_exclude_distance: int = 3) -> Vector2i:
+	var best: Vector2i = Vector2i(-1, -1)
+	var best_distance: float = INF
+	for y: int in range(1, rows.size() - 1):
+		for x: int in range(2, rows[y].length() - 2):
+			var c: String = rows[y][x]
+			var below: String = rows[y + 1][x]
+			if c == RoomTiles.SOLID or c == RoomTiles.PLATFORM or c == RoomTiles.DOOR:
+				continue
+			if below != RoomTiles.SOLID and below != RoomTiles.PLATFORM:
+				continue
+			var blocked: bool = false
+			for other: Vector2i in exclude:
+				if absi(other.x - x) < min_exclude_distance and absi(other.y - y) <= 1:
+					blocked = true
+					break
+			if blocked:
+				continue
+			var distance: float = Vector2(Vector2i(x, y) - target).length()
+			if distance < best_distance:
+				best_distance = distance
+				best = Vector2i(x, y)
+	return best
 
 
 func unlock_doors() -> void:
@@ -304,6 +338,8 @@ func _draw() -> void:
 				draw_rect(Rect2(origin, Vector2(TILE, PLATFORM_THICKNESS)), PLATFORM_COLOR)
 				draw_rect(Rect2(origin, Vector2(TILE, 3.0)), PLATFORM_HIGHLIGHT_COLOR)
 	for cell: Vector2i in treasure_cells:
+		if not draw_treasure_markers:
+			break
 		var base: Vector2 = Vector2(cell.x * TILE + 4.0, cell.y * TILE + 10.0)
 		draw_rect(Rect2(base, Vector2(TILE - 8.0, TILE - 10.0)), TREASURE_COLOR)
 		draw_rect(Rect2(base + Vector2(0.0, 6.0), Vector2(TILE - 8.0, 3.0)), Color(0.5, 0.35, 0.1))

@@ -84,6 +84,11 @@ class Room:
 	var build_seed: int = 0
 	var visited: bool = false
 	var cleared: bool = false
+	## 보물방·보스방 상자: 처음 열 때 굴린 선택지 (닫았다 다시 열어도 같음), 하나 고르면 claimed.
+	var reward_choices: Array[ItemInstance] = []
+	var reward_claimed: bool = false
+	## 휴식방 모닥불 사용 여부.
+	var rest_used: bool = false
 
 	func add_side(side: StringName) -> void:
 		if not sides.has(side):

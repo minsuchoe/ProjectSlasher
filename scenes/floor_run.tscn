@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/floor_run.gd" id="1_run"]
 [ext_resource type="Script" path="res://scripts/map/room_builder.gd" id="2_builder"]
@@ -7,12 +7,14 @@
 [ext_resource type="Script" path="res://scripts/ui/floor_minimap.gd" id="5_minimap"]
 [ext_resource type="Script" path="res://scripts/loot/loot_manager.gd" id="6_loot_manager"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="7_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/reward_choice_panel.tscn" id="8_reward"]
 
 [node name="FloorRun" type="Node2D"]
 script = ExtResource("1_run")
 
 [node name="Room" type="Node2D" parent="."]
 script = ExtResource("2_builder")
+draw_treasure_markers = false
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 
@@ -59,3 +61,5 @@ text = "층"
 
 [node name="InventoryPanel" parent="HUD" instance=ExtResource("7_inventory")]
 player_path = NodePath("../../Player")
+
+[node name="RewardChoicePanel" parent="HUD" instance=ExtResource("8_reward")]
